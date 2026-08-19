@@ -10,7 +10,7 @@ on:
   workflow_dispatch:  # Allow manual trigger
 
 env:
-  NODE_VERSION: '20.x'
+  NODE_VERSION: '22.x'
   WEBAPP_NAME: ${{ secrets.AZURE_WEBAPP_NAME }}
 
 jobs:
@@ -38,6 +38,7 @@ jobs:
         run: npx prisma generate
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          PRISMA_CLI_BINARY_TARGETS: debian-openssl-3.0.x
 
       - name: Run Prisma Migrations
         working-directory: ./server

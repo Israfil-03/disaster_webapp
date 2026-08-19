@@ -1,0 +1,42 @@
+[
+  {
+    "name": "DATABASE_URL",
+    "value": "postgresql://disasteradmin:Disaster@Azure2026!@disaster-shared-db.postgres.database.azure.com:5432/disaster_webapp?schema=public&sslmode=require",
+    "slotSetting": false
+  },
+  {
+    "name": "JWT_SECRET",
+    "value": "972b60d4db7bedd4a121663733ba0fade7d12cae4f012818ea47103dc5a9f50a67dbff04495615280fa70ef6e5ca8303794e8f1988d32bb02baab51736487a0f",
+    "slotSetting": false
+  },
+  {
+    "name": "NODE_ENV",
+    "value": "production",
+    "slotSetting": false
+  },
+  {
+    "name": "PORT",
+    "value": "8080",
+    "slotSetting": false
+  },
+  {
+    "name": "WEBSITES_PORT",
+    "value": "8080",
+    "slotSetting": false
+  },
+  {
+    "name": "WEBSITE_NODE_DEFAULT_VERSION",
+    "value": "~22",
+    "slotSetting": false
+  },
+  {
+    "name": "SCM_DO_BUILD_DURING_DEPLOYMENT",
+    "value": "true",
+    "slotSetting": false
+  },
+  {
+    "name": "CLIENT_URL",
+    "value": "https://ambitious-glacier-07998c010.7.azurestaticapps.net",
+    "slotSetting": false
+  }
+]

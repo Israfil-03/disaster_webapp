@@ -30,3 +30,6 @@ Thumbs.db
 # Deployment artifacts
 *.zip
 server_deploy.zip
+
+# Azure deployment secrets (never commit)
+.azure-secrets.txt
