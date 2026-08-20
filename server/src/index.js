@@ -94,10 +94,15 @@ io.on('connection', (socket) => {
 // Make io available in routes
 app.set('io', io);
 
+import { startDataIngestion } from './services/dataIngestion.js';
+
 const PORT = process.env.PORT || 5000;
 
 httpServer.listen(PORT, '0.0.0.0', () => {
   console.log(`Server running on port ${PORT} in ${process.env.NODE_ENV || 'development'} mode`);
+  
+  // Start background data ingestion
+  startDataIngestion(io);
 });
 
 // Graceful shutdown
