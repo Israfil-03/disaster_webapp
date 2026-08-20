@@ -6,6 +6,12 @@ const AuthContext = createContext();
 
 export const useAuth = () => useContext(AuthContext);
 
+// Configure axios base URL from env var (set at build time for production)
+// In dev: empty string — Vite proxy handles /api/* forwarding to localhost:5000
+// In prod: https://aadhyapath-api.azurewebsites.net
+axios.defaults.baseURL = import.meta.env.VITE_API_URL || '';
+axios.defaults.withCredentials = true;
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);

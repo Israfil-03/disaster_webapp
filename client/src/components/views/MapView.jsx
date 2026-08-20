@@ -3,6 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import L from 'leaflet';
+import MarkerClusterGroup from 'react-leaflet-cluster';
 
 // Fix leaflet icons in React
 delete L.Icon.Default.prototype._getIconUrl;
@@ -84,16 +85,18 @@ const MapView = () => {
             )
         })}
 
-        {alerts.filter(a => a.lat && a.lng).map(alert => (
-          <Marker key={`alert-${alert.id}`} position={[alert.lat, alert.lng]}>
-            <Popup>
-              <div className="text-slate-800">
-                <strong>{alert.hazard}</strong> ({alert.severity})<br/>
-                {alert.message}
-              </div>
-            </Popup>
-          </Marker>
-        ))}
+        <MarkerClusterGroup>
+          {alerts.filter(a => a.lat && a.lng).map(alert => (
+            <Marker key={`alert-${alert.id}`} position={[alert.lat, alert.lng]}>
+              <Popup>
+                <div className="text-slate-800">
+                  <strong>{alert.hazard}</strong> ({alert.severity})<br/>
+                  {alert.message}
+                </div>
+              </Popup>
+            </Marker>
+          ))}
+        </MarkerClusterGroup>
 
         {resources.filter(r => r.lat && r.lng).map(res => (
           <Marker key={`res-${res.id}`} position={[res.lat, res.lng]}>

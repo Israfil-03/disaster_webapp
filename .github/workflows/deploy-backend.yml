@@ -1,0 +1,84 @@
+name: Deploy Backend to Azure App Service
+
+on:
+  push:
+    branches:
+      - azure-deployment
+    paths:
+      - 'server/**'
+      - '.github/workflows/deploy-backend.yml'
+  workflow_dispatch:  # Allow manual trigger
+
+env:
+  NODE_VERSION: '22.x'
+  WEBAPP_NAME: ${{ secrets.AZURE_WEBAPP_NAME }}
+
+jobs:
+  build-and-deploy:
+    name: Build & Deploy Node.js Backend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install dependencies
+        working-directory: ./server
+        run: npm ci
+
+      - name: Generate Prisma Client
+        working-directory: ./server
+        run: npx prisma generate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          PRISMA_CLI_BINARY_TARGETS: debian-openssl-3.0.x
+
+      - name: Run Prisma Migrations
+        working-directory: ./server
+        run: npx prisma migrate deploy
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Seed database (upsert — safe to re-run)
+        working-directory: ./server
+        run: node prisma/seed.js
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Create deployment package (ZIP)
+        working-directory: ./server
+        run: |
+          # Create zip excluding dev artifacts
+          zip -r ../server_deploy.zip . \
+            --exclude "*.git*" \
+            --exclude "node_modules/.cache/*" \
+            --exclude "*.log"
+          echo "Deployment package size: $(du -sh ../server_deploy.zip | cut -f1)"
+
+      - name: Log in to Azure
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Deploy to Azure App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.WEBAPP_NAME }}
+          package: ./server_deploy.zip
+
+      - name: Verify deployment health
+        run: |
+          sleep 30  # Wait for app to start
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://${{ env.WEBAPP_NAME }}.azurewebsites.net/api/health)
+          if [ "$STATUS" = "200" ]; then
+            echo "✅ Health check passed (HTTP $STATUS)"
+          else
+            echo "⚠️ Health check returned HTTP $STATUS — app may still be starting"
+          fi
